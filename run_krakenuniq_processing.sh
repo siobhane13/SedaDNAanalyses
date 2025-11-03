@@ -20,3 +20,4 @@ module load R/4.3.1-foss-2021b
 
 Rscript /hpcfs/groups/acad_users/shyrav/projects/metagenomic_screening/krakenuniq/krakenuniq_abundances.R output/formatted ./output/abundance
 Rscript /hpcfs/groups/acad_users/shyrav/projects/metagenomic_screening/krakenuniq/plot_abundances.R ./output/abundance ./output/plots
+#Must change these Rscript paths if coming from elsewhere (also found in /hpcfs/users/a1739987/eager/results/kraken/)
