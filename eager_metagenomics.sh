@@ -43,7 +43,7 @@ nextflow run /hpcfs/groups/acad_users/shyrav/resources/eager-v2.4.5-sharding-adn
 	--database ${DATABASE} \
 	--run_maltextract \
 	--maltextract_taxon_list ${TAXA} \
-	--maltextract_ncbifiles '/hpcfs/users/a1739987/eager' \
+	--maltextract_ncbifiles '/hpcfs/users/a1739987/eager' \ #'/hpcfs/groups/acad_users/vilma/dawn_validation/HOPS' ncbi.map and ncbi.tree
 	--maltextract_filter 'def_anc' \
 	--maltextract_megansummary \
 	--maltextract_percentidentity 85 #default is 85
