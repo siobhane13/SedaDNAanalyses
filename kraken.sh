@@ -15,6 +15,6 @@ ml Singularity
 singularity exec -B /gpfs/ /hpcfs/groups/acad_users/containers/krakenuniq_1.0.4--pl5321h6dccd9a_1.sif krakenuniq --preload-size 100G --db ${DB} \
     --fastq-input ${fastq} \
     --threads 64 \
-    --output ${prefix} \
+    --output results/kraken/${prefix} \
     --report-file ${prefix}.report \
     --gzip-compressed --only-classified-out
