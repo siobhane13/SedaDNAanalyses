@@ -31,8 +31,8 @@ shift $((OPTIND - 1))
 [[ -z $outdir ]] && echo "No outdir" && exit 1
 
 param_summary=""
-[[ $only_ratio == "" ]] && param_summary="${param_summary}_k${uniq_kmer}_r${tax_reads}"
-[[ $only_read == "" ]] &&  param_summary="${param_summary}_t${ratio}"
+[[ "${only_ratio}" == "" ]] && param_summary="${param_summary}_k${uniq_kmer}_r${tax_reads}"
+[[ "${only_read}" == "" ]] &&  param_summary="${param_summary}_t${ratio}"
 
 outdir=${outdir}${param_summary}
 
