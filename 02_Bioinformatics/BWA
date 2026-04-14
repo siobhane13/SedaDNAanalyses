@@ -1,0 +1,3 @@
+
+
+singularity exec /hpcfs/groups/acad_users/shyrav/resources/singularity/nf-core-eager_2.4.5-sharding.sif bwa
