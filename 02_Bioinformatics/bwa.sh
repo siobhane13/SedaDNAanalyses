@@ -7,5 +7,4 @@
 
 fastq=$1
 
-singularity exec -B /gpfs/ /hpcfs/groups/acad_users/containers/nf-core-eager_2.4.5-sharding.sif \ 
-bwa
+singularity exec -B /gpfs/ /hpcfs/groups/acad_users/containers/nf-core-eager_2.4.5-sharding.sif bwa 
