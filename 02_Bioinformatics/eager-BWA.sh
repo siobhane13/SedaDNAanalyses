@@ -6,10 +6,9 @@
 module use /apps/skl/modules/all
 module load Nextflow/21.03.0
 
-INPUT_FILE=input.tsv
-FASTA=/hpcfs/groups/acad_users/dawn/validation/references/Cloggs_reference_May2025/four_species.fna
-FASTA_INDEX=/hpcfs/groups/acad_users/dawn/validation/references/Cloggs_reference_May2025/four_species.fna.fai
-BWA_INDEX=/hpcfs/groups/acad_users/dawn/validation/references/Cloggs_reference_May2025/
+INPUT_FILE=/hpcfs/users/a1739987/eager/test/46SE00139Neugenii.fasta
+FASTA=/hpcfs/groups/acad_users/Refs/Miscellaneous/Wallaby/GCA_028372415.2_mMacEug1.pri_v2_genomic.fna
+FASTA_INDEX=/hpcfs/groups/acad_users/Refs/Miscellaneous/Wallaby/GCA_028372415.2_mMacEug1.pri_v2_genomic.fna.fai
 
 nextflow run /hpcfs/groups/acad_users/shyrav/resources/eager-v2.4.5-sharding-adna-trim-l25/ -c /hpcfs/users/a1739987/eager/metagenomic.config \
 -with-singularity \
@@ -18,7 +17,6 @@ nextflow run /hpcfs/groups/acad_users/shyrav/resources/eager-v2.4.5-sharding-adn
 	--input ${INPUT_FILE} \
 	--fasta ${FASTA} \
 	--fasta_index ${FASTA_INDEX} \
-	--bwa_index ${BWA_INDEX} \
 	--large_ref \
 	--skip_fastqc \
 	--skip_adapterremoval \
