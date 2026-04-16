@@ -30,8 +30,9 @@ nextflow run /hpcfs/groups/acad_users/shyrav/resources/eager-v2.4.5-sharding-adn
         --shard_bwa \
         --chunk_size 10000000 \
  	--run_bam_filtering \
-	--bam_mapping_quality_threshold 0 \
-	--bam_unmapped_type 'both' \
+	--bam_mapping_quality_threshold 25 \
+	--bam_unmapped_type 'discard' \
 	--dedupper 'dedup' \
-	--dedup_all_merged
+	--dedup_all_merged \
+	--damage_calculation_tool 'mapdamage'
 	
