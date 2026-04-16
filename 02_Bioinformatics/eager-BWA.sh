@@ -6,26 +6,32 @@
 module use /apps/skl/modules/all
 module load Nextflow/21.03.0
 
+INPUT_FILE=input.tsv
+FASTA=/hpcfs/groups/acad_users/dawn/validation/references/Cloggs_reference_May2025/four_species.fna
+FASTA_INDEX=/hpcfs/groups/acad_users/dawn/validation/references/Cloggs_reference_May2025/four_species.fna.fai
+BWA_INDEX=/hpcfs/groups/acad_users/dawn/validation/references/Cloggs_reference_May2025/
+
 nextflow run /hpcfs/groups/acad_users/shyrav/resources/eager-v2.4.5-sharding-adna-trim-l25/ -c /hpcfs/users/a1739987/eager/metagenomic.config \
-	-with-singularity \
+-with-singularity \
 	-profile singularity \
 	-resume \
-	--input '/hpcfs/users/a1739987/eager/eager_input.tsv' \
-	--fasta '/hpcfs/groups/acad_users/Refs/PhiX/Sequence/WholeGenomeFasta/genome.fa' \
-	--fasta_index '/hpcfs/groups/acad_users/Refs/PhiX/Sequence/WholeGenomeFasta/genome.fa.fai' \
-	--bwa_index '/hpcfs/groups/acad_users/Refs/PhiX/Sequence/BWAIndex' \
-  --skip_fastqc \
-  --skip_adapterremoval \
-  --skip_preseq \
-	--shard_bwa \
-    --chunk_size 10000000 \
-    --mapper 'bwaaln' \
-    --bwaalnn 0.01 \
-    --bwaalno 2 \
-    --bwaalnl 1024 \
+	--input ${INPUT_FILE} \
+	--fasta ${FASTA} \
+	--fasta_index ${FASTA_INDEX} \
+	--bwa_index ${BWA_INDEX} \
+	--large_ref \
+	--skip_fastqc \
+	--skip_adapterremoval \
+	--skip_preseq \
+    	--mapper 'bwaaln' \
+    	--bwaalnn 0.01 \
+    	--bwaalno 2 \
+    	--bwaalnl 1024 \
+        --shard_bwa \
+        --chunk_size 10000000 \
  	--run_bam_filtering \
-	--bam_mapping_quality_threshold 20 \
-	--bam_unmapped_type 'fastq' \
-	--dedupper dedup \
-	--dedup_all_merged \
+	--bam_mapping_quality_threshold 0 \
+	--bam_unmapped_type 'both' \
+	--dedupper 'dedup' \
+	--dedup_all_merged
 	
