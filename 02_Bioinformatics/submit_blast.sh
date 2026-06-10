@@ -65,7 +65,7 @@ do
         --time="$time" \
         -J blast_${tier}_${base} \
         -o "${slurmdir}/blast_${tier}_${base}.out" \
-        /hpcfs/users/a1739987/script/blast.sh \ 
+        /hpcfs/users/a1739987/script/run_blast.sh \ 
             "$l" \
             "$outdir" \
             "$logdir" \
