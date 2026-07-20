@@ -1,0 +1,65 @@
+Blunt-End-Single-TUBE (BEST 2.0) library methods (Caroe et al. 2017)	
+	
+Number of samples:	1
+	
+Step 1. End Repair (0.2mL Eppendorf tubes)	
+	
+End-repair MasterMix (n+1)	ul
+T4 DNA Polymerase	0.8
+T4 Polynucleotide Kinase	2
+10× T4 DNA Ligase Reaction Buffer	8
+dNTP (25 mM)	0.8
+Reaction enhancer buffer	4.4
+	
+Reagent	ul
+DNA extract	32
+End-repair MasterMix	8
+	
+Incubate	
+20 deg	30 min
+65 deg	30 min
+4 deg	30 sec
+	
+Step 2: Adding adapters	
+Add 2ul BEDC3 adapter solution to each tube and pipette mix	
+	
+Step 3: Adapter ligation	
+	
+Adapter ligation MasterMix (n+1)	ul
+PEG-4000 (50%)	12
+T4 DNA Ligase Reaction Buffer (10×)	2
+T4 DNA ligase	2
+	
+Reagent	ul
+Library mix	42
+Adapter ligation MasterMix	8
+	
+Incubate	
+20 deg	30 min
+65 deg	10 min
+4 deg	30 sec
+	
+Step 3: Fill-in reaction	
+	
+Fill-in MasterMix (n+1)	ul
+dNTP (25 mM)	1.6
+Isothermal Amplification Buffer (10×)	4
+H2O	11.2
+Bst 2.0 Warmstart Polymerase	3.2
+	
+Reagent	ul
+Library mix	50
+Fill-in MasterMix	10
+	
+Incubate	
+65 deg	15 min
+80 deg	15 min
+	
+Step 4: Purification	
+	
+MinElute column following manufacturer's instructions	
+Minelute cleanup (Enzymatic Reaction Cleanup kit)	
+300ul ERC Buffer 60s@13000rpm
+700ul Buffer PE	60s@13000rpm
+60s@topspeed
+Elute in 25ul EB		
