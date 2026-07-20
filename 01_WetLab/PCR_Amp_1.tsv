@@ -1,0 +1,20 @@
+Platinum HiFi PCRs				
+		MM x	MM x	
+		25	4	/2
+dH20	17.9	447.5	1790	895
+10x Hifi Buffer	2.5	62.5	250	125
+50mM MgSO4	1	25	100	50
+10mM dNTPs	0.5	12.5	50	25
+IS4	0.5	12.5	50	25
+GAII _25	0.5	12.5	50	25
+Platinum Taq DNA, HiFi	0.1	2.5	10	5
+LIBRARY DNA (1st amp)	2			
+Final volume	25	575	2300	1150
+				
+Run program 'Primlibrary' in Darling lab				
+preheat lid to 95oC				
+	12min	94oC		
+14 cycles of	30s	94oC		
+	30s	60oC		
+increment 2s/cycle	45s	72oC		
+	10min	72oC		
