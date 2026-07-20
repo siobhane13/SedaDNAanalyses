@@ -3,25 +3,30 @@
 	#SAMPLES= 	12	*ADD EBC				
 							
 	Silica / Make in null DNA room						
-	Mix and let settle for 1 hour	6g	Silicon Dioxide				
+	Mix and let settle for 1 hour	
+		6g	Silicon Dioxide				
 		50mL	dH2O				
 	Pour off 45-48mL supernatant into new 50mL tube. 						
 	Let settle overnight						
-	Pour off 30mL supernatant, keep pellet / final 15mL fraction						
+	Pour off 30mL supernatant, keep pellet / final 15mL fraction
+
 	Binding buffer	x1	50	/3	<- inc. 10% pippette error		
 	PB buffer	13.57	746.35	248.8	ml		
 	Tween-20	7.00	385.00	128.3	ul		
 	NaOAc 3M	420.00	23100.00	7700.0	ul		
-		14.00	769.84	256.6	mL		
+		14.00	769.84	256.6	mL	
+
 	Digestion buffer	x1 (ul)	50				
 	EDTA 0.5M	900	49500	ul			
 	Prot K 20 mg/ml	20	1100	ul			
 	SDS	80	4400	ul			
 		1ml	50.6	mL			
+
 	TLE buffer	for 1L	for 100mL	for 50 mL			
 	Tris-HCl (1M, pH 8.0)	10mL	1mL	500ul			
 	EDTA (0.5M, pH 8.0)	200ul	20ul	10ul			
-	dH2O	989.8mL	98.9mL	up to 50ml			
+	dH2O	989.8mL	98.9mL	up to 50ml	
+
 	Silica should be stored in fridge for up to 4 weeks						
 	Binding buffer can be stored at Room Temp for 2 months						
 	Digestion buffer should be made fresh. Warm EDTA and SDS to 37C but keep Prot K col						
