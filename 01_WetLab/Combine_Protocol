@@ -1,0 +1,74 @@
+		Combo PowerLyzer/Silica					
+							
+	#SAMPLES= 	12	*ADD EBC				
+							
+	Silica / Make in null DNA room						
+	Mix and let settle for 1 hour	6g	Silicon Dioxide				
+		50mL	dH2O				
+	Pour off 45-48mL supernatant into new 50mL tube. 						
+	Let settle overnight						
+	Pour off 30mL supernatant, keep pellet / final 15mL fraction						
+	Binding buffer	x1	50	/3	<- inc. 10% pippette error		
+	PB buffer	13.57	746.35	248.8	ml		
+	Tween-20	7.00	385.00	128.3	ul		
+	NaOAc 3M	420.00	23100.00	7700.0	ul		
+		14.00	769.84	256.6	mL		
+	Digestion buffer	x1 (ul)	50				
+	EDTA 0.5M	900	49500	ul			
+	Prot K 20 mg/ml	20	1100	ul			
+	SDS	80	4400	ul			
+		1ml	50.6	mL			
+	TLE buffer	for 1L	for 100mL	for 50 mL			
+	Tris-HCl (1M, pH 8.0)	10mL	1mL	500ul			
+	EDTA (0.5M, pH 8.0)	200ul	20ul	10ul			
+	dH2O	989.8mL	98.9mL	up to 50ml			
+	Silica should be stored in fridge for up to 4 weeks						
+	Binding buffer can be stored at Room Temp for 2 months						
+	Digestion buffer should be made fresh. Warm EDTA and SDS to 37C but keep Prot K col						
+							
+	be cautious of heat building up when using powerbeads. 						
+							
+	Lysis 1						
+1	Add 1mL digestion buffer to each sample and incubate @37C for 1hr under constant rotation						
+	*use screw cap tubes to ensure they don't leak.* 						
+2	Centifuge samples 3min 13,000RPM						
+3	Remove supernatant and KEEP supernatant in fridge						
+	Lysis 2 (PowerSoil Pro through their "step 6")						
+4	Transfer PowerBeads into the tube with the pellet						
+	Resuspend pellet & beads in 800ul CD1						
+5	Add tubes to homogenizer @ 4,500RPM for 30sec						
+	After short break, repeat  @ 4,500RPM for 30sec						
+6	Centrifuge at 15,000 x g for 1 minute (up to 3min if it doesn't pellet / clay)						
+	Transfer the supernatant (~500ul) to a clean 2 ml Collection Tube						
+7	Add 200 µl of Solution CD2 and vortex for 5 s.						
+8	Centrifuge the tubes for 1 min at 15,000 x g. 						
+	Transfer up to 700 µl of supernatant to a clean 2 ml Collection Tube						
+*End of PowerSoil*							
+	Binding DNA to silica						
+9	Aliquot 12-12.5mL of binding buffer into new 15mL tubes						
+	add 100ul of silica solution to each tube						
+10	Spin down lysed samples to pellet undigested material (3min 10 000rpm)						
+	Pipette off supernatant (LIQUID) from the lysed sample and add at least 375ul to the binding buffer mix						
+11	Add at least 375ul of the reserved superatant from fridge to binding buffer mix						
+	Aim for at least 750ul of combined lysate						
+	Incubate (~1-2h) @ RT under constant rotation						
+	Isolating DNA						
+12	Centrifuge samples 2-3min 4,500rpm						
+13	Pour off supernatant into Gu waste bottle 						
+	Resuspend pellet with 900uL of BB & transfer to 2ml tube						
+	Spin down samples 2min 14000rpm to pellet silica						
+14	discard/pipette off supernatant into GuSc/GuHCl waste bottle						
+	add 900ul 80% EtOH and resuspend pellet (vortex and rack)						
+	spin down samples 2min 14000rpm						
+15	discard/pipette off supernatant into GuSc/GuHCl waste bottle						
+	add 900ul 80% EtOH and resuspend pellet (vortex and rack)						
+	spin down samples 2min 14000rpm						
+16	discard/pipette off supernatant into GuSc/GuHCl waste bottle						
+	Heatblock with open lids 10-15min at 37ºC inside glove box						
+17	Resuspend pellet in 100ul TLE (vortex)						
+	Heatblock 10min at 50ºC (closed lids outside the glove box)						
+18	Spin 2-3 samples at a time for 2min @ 14000rpm						
+	Transfer supernatant into new 1.5ml screw cap tube (Master stock - try not to get silica)						
+	spin master stocks for 2min @ 14000rpm						
+	transfer 50ul into new 1.5ml screw cap tube (Working stock )						
+	Master stocks should be kept in the main freezer and working stock in the Room freezer						
