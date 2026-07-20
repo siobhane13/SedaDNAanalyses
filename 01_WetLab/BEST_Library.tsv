@@ -59,7 +59,7 @@ Step 4: Purification
 	
 MinElute column following manufacturer's instructions	
 Minelute cleanup (Enzymatic Reaction Cleanup kit)	
-300ul ERC Buffer 60s@13000rpm
-700ul Buffer PE	60s@13000rpm
+300ul	ERC Buffer	60s@13000rpm
+700ul	Buffer PE	60s@13000rpm
 60s@topspeed
 Elute in 25ul EB		
