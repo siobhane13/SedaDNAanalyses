@@ -1,0 +1,107 @@
+1) Assign Adapters P5 and P7				
+P5			Library Sample #	
+				
+P7			Library Sample #	
+				
+				
+3) Aliquot enzymes required for the day before getting extracts out!				
+Enzyme	ul			
+T4 PNK				
+T4 DNA Polymerase				
+T4-DNA-Ligase				
+Bst-DNA Polymerase				
+				
+Reagent				
+10x NEB2 buffer (or Tango buffer)				
+25 mM each (100mM total) dNTPs				
+10mM ATP				
+10xT4 Ligase Buffer				
+PEG-4000 (50% solution)				
+H20				
+10x Thermopol-Buffer				
+25 mM each (100mM total) dNTPs				
+H2O				
+10x Gold Buffer				
+50mM MgSO4				
+25 mM each (100mM total) dNTPs				
+IS7_short_amp.P5				
+IS8_short_amp.P7				
+HiFi Taq Polymerase				
+				
+Spin down the DNA extracts				
+4) Repair reactions 40ul final volume
+		MM x	Final conc. In 40ul reaction	
+	ul	12.5	<< Insert number of libraries here	
+10x NEB2 buffer (or Tango buffer)	4	50	1x	
+25 mM each (100mM total) dNTPs	0.4	5	25 mM each	
+10mM ATP	4	50	1 mM	
+dH20	8.1	101.25		
+T4 PNK (10 U/ul)	2	25	0.5 U/ul	
+T4 DNA Polymerase (3 U/ul)	1.5	18.75	0.11 U /ul	
+Total volume	20	250		
+Transfer 20 uL to PCR strip tubes, then add 20 uL DNA extracts				
+Pipette mix gently + flash spin				
+Incubate on thermal cycler	15min	25°C		
+				
+Minelute cleanup (Enzymatic Reaction Cleanup kit)				
+300ul ERC Buffer	60s	13000rpm		
+750ul Buffer PE	60s	13000rpm		
+	60s	top speed		
+Elute with 22.5ul 0.1x EB+ 0.05% Tween and transfer into new PCR tubes.				
+				
+5) Ligation reaction final volume 40ul (keep cool in fridge)				
+				
+Add 1ul of P7 adapter to cleaned DNA in PCR tube			0.63 uM final conc.	
+Add 1ul of the correct P5 barcoded adapter to each PCR  tube			0.63 uM final conc.	
+Prepare Ligation Mastermix				
+		MM x	Final conc. In 40ul reaction	
+	ul	12.5	<< Insert number of libraries here	
+10xT4 Ligase Buffer	4	50	1x	
+PEG-4000 (50% solution)	4	50	5%	
+H20	9	112.5		
+T4 DNA ligase (1000ceu/uL = 5 u/uL)	1	12.5	5U	
+Total volume	18			
+Add 18ul of MM to each PCR tube				
+Pipette mix gently + flash spin				
+Incubate on thermal cycler	60min	22°C		
+				
+Minelute cleanup (Enzymatic Reaction Cleanup kit)				
+300ul ERC Buffer	60s	13000rpm		
+750ul Buffer PE	60s	13000rpm		
+	60s	top speed		
+Elute with 22.5ul 0.1x EB+ 0.05% Tween and transfer into new PCR tubes.				
+				
+6) Bst fill-in reaction final volume 40ul				
+		MM x	Final conc. in 40ul reaction	
+	ul	12.5	<< Insert number of libraries here	
+10x Thermopol-Buffer	4	50	1x	
+25 mM each (100mM total) dNTPs	1	12.5	250 uM each	
+H2O	13.5	168.75		
+Bst DNA Polymerase (8 U/ul)	1.5	18.75		
+Total volume	20			
+Add 20ul mastermix to each tube of DNA				
+				
+Incubate on thermal cycler				
+Preheat lid 95°C	30min	37°C		
+Heatkill Bst	10min 	80°C		
+				
+				
+				
+7) Library First Amplification			13	<< Insert number of libraries here
+Set this PCR up in the ancient lab, perform thermocycling in Darling Building				
+HiFi PCRs				
+		MM x	MM x	
+		12.2	4	divided in 2 tubes
+dH20	13.25	161.65	646.6	323.3
+10x Hifi Buffer	2.5	30.5	122	61
+50mM MgSO4	1.25	15.25	61	30.5
+25 mM each (100mM total) dNTPs	0.25	3.05	12.2	6.1
+IS7_short_amp.P5	1.25	15.25	61	30.5
+IS8_short_amp.P7	1.25	15.25	61	30.5
+HiFi Taq Polymerase	0.25	3.05	12.2	6.1
+		0	976	488
+LIBRARY DNA	5	61		
+Final volume	25	305		
+aliquot 20ul into PCR tubes				
+perform 5 PCRs per library, ie add 5ul of eluate per sample to PCR rxns				
+*****Take samples to Darling Lab to run PCR				
