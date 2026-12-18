@@ -1,0 +1,518 @@
+# ============================================================
+# Load libraries
+# ============================================================
+
+library(tidyverse)
+library(readxl)
+library(phyloseq)
+library(ggplot2)
+
+
+# ============================================================
+# Set working directory
+# ============================================================
+
+setwd("~/Library/CloudStorage/Box-Box/Data/DNA_Analysis")
+
+
+# ============================================================
+# Import fossil data
+# ============================================================
+
+fossils <- read_excel("Fossil_Data.xlsx") %>%
+  mutate(
+    Genus = word(Species, 1)
+  )
+
+
+# ============================================================
+# Prepare fossil genera
+# ============================================================
+
+fossil_genus <- fossils %>%
+  mutate(
+    Genus = word(Species, 1),
+    
+    Genus = recode(
+      Genus,
+      "Cercarteus" = "Cercartetus",
+      "Ningauis" = "Ningaui"
+    )
+  ) %>%
+  filter(
+    !grepl(" sp\\.$", Species),
+    Genus != "Macropod",
+    !is.na(Genus),
+    Genus != ""
+  ) %>%
+  distinct(
+    Cave,
+    Genus,
+    `Status Category`
+  )
+
+
+# ============================================================
+# BIOM files to import
+# ============================================================
+
+biom_files <- c(
+  "Alexandra Cave" = "Alexandra/Alex-Comparison-Taxonomy.biom",
+  "Blanche Cave" = "Blanche/Blanche-Comparison-Taxonomy.biom",
+  "Cathedral Cave" = "Cathedral/Cathedral-Comparison-Taxonomy.biom",
+  "Douglas Cave" = "Douglas/Douglas-Comparison-Taxonomy.biom",
+  "Grant Hall" = "Grant/Grant-Comparison-Taxonomy.biom",
+  "Smoke-Tortoise Cave" = "Smoke/Smoke-Comparison-Taxonomy.biom",
+  "Titans Shelter" = "Titans/Titans-Comparison-Taxonomy.biom",
+  "VFC" = "VFC/VFC-Comparison-Taxonomy.biom"
+)
+
+
+# ============================================================
+# Extract genera and families from BIOM files
+# ============================================================
+
+get_genus_detections <- function(file, cave) {
+  
+  ps <- import_biom(file)
+  
+  tax_df <- as.data.frame(tax_table(ps))
+  
+  taxa_ids <- taxa_names(ps)
+  
+  extract_rank <- function(prefix, df) {
+    
+    apply(df, 1, function(x) {
+      
+      val <- x[grep(paste0("^", prefix), x)]
+      
+      if (length(val) == 0) {
+        NA_character_
+      } else {
+        val[1]
+      }
+      
+    })
+  }
+  
+  tax_fixed <- data.frame(
+    Domain = extract_rank("d__", tax_df),
+    Kingdom = extract_rank("k__", tax_df),
+    Phylum = extract_rank("p__", tax_df),
+    Class = extract_rank("c__", tax_df),
+    Order = extract_rank("o__", tax_df),
+    Family = extract_rank("f__", tax_df),
+    Genus = extract_rank("g__", tax_df),
+    Species = extract_rank("s__", tax_df)
+  )
+  
+  tax_fixed[] <- lapply(
+    tax_fixed,
+    function(x) gsub("^[a-z]__", "", x)
+  )
+  
+  rownames(tax_fixed) <- taxa_ids
+  
+  tax_fixed %>%
+    filter(
+      !is.na(Genus),
+      Genus != ""
+    ) %>%
+    distinct(Family, Genus) %>%
+    mutate(Cave = cave)
+  
+}
+
+
+# ============================================================
+# Import all selected BIOM files
+# ============================================================
+
+edna_genus <- purrr::imap_dfr(
+  biom_files,
+  ~ get_genus_detections(.x, .y)
+)
+
+
+# ============================================================
+# Check eDNA genera
+# ============================================================
+
+head(edna_genus)
+
+edna_genus %>%
+  group_by(Cave) %>%
+  summarise(
+    Genera = n_distinct(Genus),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Genera))
+
+
+# ============================================================
+# Create fossil versus eDNA comparison
+# ============================================================
+
+# One record per cave and genus prevents duplicate tiles.
+
+fossil_presence <- fossil_genus %>%
+  distinct(Cave, Genus) %>%
+  mutate(Fossil = TRUE)
+
+edna_presence <- edna_genus %>%
+  distinct(Cave, Genus) %>%
+  mutate(eDNA = TRUE)
+
+comparison <- full_join(
+  fossil_presence,
+  edna_presence,
+  by = c("Cave", "Genus")
+) %>%
+  mutate(
+    Fossil = replace_na(Fossil, FALSE),
+    eDNA = replace_na(eDNA, FALSE)
+  ) %>%
+  filter(
+    !is.na(Genus),
+    Genus != "",
+    Genus != "NA"
+  )
+
+
+# ============================================================
+# Add fossil status categories
+# ============================================================
+
+status_lookup <- fossil_genus %>%
+  distinct(Cave, Genus, `Status Category`)
+
+comparison <- comparison %>%
+  left_join(
+    status_lookup,
+    by = c("Cave", "Genus")
+  ) %>%
+  mutate(
+    `Status Category` = replace_na(
+      `Status Category`,
+      "Not in fossil record"
+    )
+  )
+
+
+# ============================================================
+# Calculate fossil genus recovery by cave
+# ============================================================
+
+recovery <- comparison %>%
+  group_by(Cave) %>%
+  summarise(
+    Fossil_Genera = n_distinct(Genus[Fossil]),
+    Recovered_By_eDNA = n_distinct(Genus[Fossil & eDNA]),
+    Recovery = if_else(
+      Fossil_Genera > 0,
+      Recovered_By_eDNA / Fossil_Genera,
+      NA_real_
+    ),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Recovery))
+
+recovery
+
+
+# ============================================================
+# Calculate recovery by fossil status category
+# ============================================================
+
+status_summary <- comparison %>%
+  filter(Fossil) %>%
+  group_by(`Status Category`) %>%
+  summarise(
+    Total = n_distinct(paste(Cave, Genus)),
+    Detected = n_distinct(paste(Cave[eDNA], Genus[eDNA])),
+    Recovery = if_else(
+      Total > 0,
+      Detected / Total,
+      NA_real_
+    ),
+    .groups = "drop"
+  )
+
+status_summary
+
+
+# ============================================================
+# Create family lookup from eDNA taxonomy
+# ============================================================
+
+family_lookup <- edna_genus %>%
+  filter(
+    !is.na(Family),
+    Family != "",
+    Family != "NA"
+  ) %>%
+  distinct(Genus, Family) %>%
+  arrange(Genus, Family) %>%
+  group_by(Genus) %>%
+  summarise(
+    Family = first(Family),
+    .groups = "drop"
+  )
+
+
+# ============================================================
+# Manually assign missing fossil families
+# ============================================================
+
+manual_families <- c(
+  "Procoptodon" = "Macropodidae",
+  "Thylacoleo" = "Thylacoleonidae",
+  "Cercartetus" = "Burramyidae",
+  "Onychogalea" = "Macropodidae",
+  "Perameles" = "Peramelidae",
+  "Sthenurus" = "Macropodidae",
+  "Diprotodon" = "Diprotodontidae",
+  "Megalibgwilia" = "Tachyglossidae",
+  "Thylogale" = "Macropodidae",
+  "Zygomaturus" = "Diprotodontidae",
+  "Lasiorhinus" = "Vombatidae",
+  "Palorchestes" = "Palorchestidae",
+  "Propleopus" = "Hypsiprymnodontidae"
+)
+
+
+# ============================================================
+# Add family information to comparison
+# ============================================================
+
+comparison <- comparison %>%
+  left_join(
+    family_lookup,
+    by = "Genus"
+  ) %>%
+  mutate(
+    Family = if_else(
+      is.na(Family) | Family == "" | Family == "Unknown",
+      unname(manual_families[as.character(Genus)]),
+      Family
+    ),
+    Family = replace_na(Family, "Unknown")
+  )
+
+
+# ============================================================
+# Check any genera without family assignments
+# ============================================================
+
+comparison %>%
+  filter(Family == "Unknown") %>%
+  distinct(Genus)
+
+
+# ============================================================
+# Arrange genera alphabetically within families
+# ============================================================
+
+genus_order <- comparison %>%
+  distinct(Family, Genus) %>%
+  arrange(Family, Genus)
+
+
+# ============================================================
+# Set cave order
+# ============================================================
+
+cave_order <- names(biom_files)
+
+comparison <- comparison %>%
+  mutate(
+    Cave = factor(
+      Cave,
+      levels = cave_order
+    )
+  )
+
+
+# ============================================================
+# Create family-specific genus ordering
+# ============================================================
+
+# Each family gets its own set of genus positions.
+# Faceting will keep genera grouped by family.
+
+comparison <- comparison %>%
+  mutate(
+    Family = factor(
+      Family,
+      levels = sort(unique(Family))
+    ),
+    Genus = factor(
+      Genus,
+      levels = rev(unique(genus_order$Genus))
+    )
+  )
+
+# ============================================================
+# Classify fossil and sedaDNA overlap
+# ============================================================
+
+comparison <- comparison %>%
+  mutate(
+    Detection = case_when(
+      Fossil & eDNA ~ "Both",
+      Fossil & !eDNA ~ "Fossil only",
+      !Fossil & eDNA ~ "sedaDNA only",
+      TRUE ~ "Neither"
+    ),
+    
+    Detection = factor(
+      Detection,
+      levels = c(
+        "Neither",
+        "Both",
+        "Fossil only",
+        "sedaDNA only"
+      )
+    )
+  )
+
+# ============================================================
+# Plot fossil versus eDNA comparison
+# ============================================================
+
+fossil <- ggplot(
+  comparison,
+  aes(
+    x = Cave,
+    y = Genus
+  )
+) +
+  
+  geom_tile(
+    aes(fill = Detection),
+    colour = "grey70",
+    linewidth = 0.25
+  ) +
+  
+  # Group genera into families
+  # Family names appear vertically on the left
+  facet_grid(
+    rows = vars(Family),
+    scales = "free_y",
+    space = "free_y",
+    switch = "y",
+    drop = TRUE
+  ) +
+  
+  # Original fossil colour scheme
+  scale_fill_manual(
+    values = c(
+      "Neither" = "white",
+      "Both" = "black",
+      "Fossil only" = "#E69F00",
+      "sedaDNA only" = "#0072B2"
+    ),
+    name = "Detection",
+    drop = FALSE
+  ) +
+  
+  # Original plot theme
+  theme_bw(base_size = 12) +
+  
+  theme(
+    panel.grid = element_blank(),
+    
+    # Cave labels
+    axis.text.x = element_text(
+      angle = 45,
+      hjust = 1
+    ),
+    
+    # Italicise genus names
+    axis.text.y = element_text(
+      face = "italic",
+      size = 9
+    ),
+    
+    # Family names
+    strip.text.y.left = element_blank(),
+    
+    # Remove grey background from family labels
+    strip.background = element_blank(),
+    
+    # Place family names outside genus labels
+    strip.placement = "outside",
+    
+    # Small gaps between families
+    panel.spacing.y = unit(0.15, "cm"),
+    
+    # Plot margins
+    plot.margin = margin(
+      10, 10, 10, 10
+    )
+  ) +
+  
+  labs(
+    x = "Cave",
+    y = NULL
+  )
+
+
+# ============================================================
+# Display figure
+# ============================================================
+
+fossil
+
+
+# ============================================================
+# Save figure
+# ============================================================
+
+ggsave(
+  filename = "FossilVsDNA_Families.png",
+  plot = fossil,
+  width = 10,
+  height = 12,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+
+# Calculate fossil and eDNA genus overlap per cave
+
+genus_overlap <- comparison %>%
+  group_by(Cave) %>%
+  summarise(
+    Fossil_Genera = n_distinct(Genus[Fossil]),
+    eDNA_Genera = n_distinct(Genus[eDNA]),
+    Overlapping_Genera = n_distinct(Genus[Fossil & eDNA]),
+    
+    # Percentage of fossil genera recovered by eDNA
+    Fossil_Recovery_Percent = 
+      (Overlapping_Genera / Fossil_Genera) * 100,
+    
+    # Percentage of eDNA genera also found in fossil record
+    eDNA_Overlap_Percent = 
+      (Overlapping_Genera / eDNA_Genera) * 100,
+    
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Fossil_Recovery_Percent))
+
+genus_overlap
+
+genus_overlap <- genus_overlap %>%
+  mutate(
+    Jaccard_Percent =
+      (Overlapping_Genera /
+         (Fossil_Genera + eDNA_Genera - Overlapping_Genera)) * 100
+  )
+
+genus_overlap
+
+write.csv(
+  genus_overlap,
+  "Fossil_eDNA_Genus_Overlap.csv",
+  row.names = FALSE
+)
