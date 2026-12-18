@@ -1,0 +1,465 @@
+# ============================================================
+# MAMMAL COMMUNITY RELATIVE ABUNDANCE THROUGH TIME
+#
+# Workflow:
+#   1. Import BIOM
+#   2. Clean sample names
+#   3. Agglomerate to Family
+#   4. Convert to Relative Abundance
+#   5. Order samples by SE number
+#   6. Create RA bar plot
+#
+# NO rarefaction
+# NO subsampling
+# NO EBCs
+# NO decontam
+# NO mammal filtering
+# ============================================================
+
+
+# ============================================================
+# 1. Load packages
+# ============================================================
+
+library(phyloseq)
+library(ggplot2)
+library(dplyr)
+library(viridis)
+
+setwd("~/Library/CloudStorage/Box-Box/Data/DNA_Analysis/Titans")
+
+# ============================================================
+# 2. Import BIOM
+# ============================================================
+
+otu_raw_titans <- import_biom(
+  "Titans-Comparison-Taxonomy.biom"
+)
+
+
+# ============================================================
+# 3. Clean sample names
+# ============================================================
+
+# Remove "dedup_" from the beginning
+sample_names(otu_raw_titans) <- sub(
+  "^dedup_",
+  "",
+  sample_names(otu_raw_titans)
+)
+
+# Remove ".aus_mammal_0" from the end
+sample_names(otu_raw_titans) <- sub(
+  "\\.aus_mammal_0$",
+  "",
+  sample_names(otu_raw_titans)
+)
+
+# Remove anything after ".unmapped", if present
+sample_names(otu_raw_titans) <- sub(
+  "\\.unmapped.*",
+  "",
+  sample_names(otu_raw_titans)
+)
+
+# Remove leading/trailing spaces
+sample_names(otu_raw_titans) <- trimws(
+  sample_names(otu_raw_titans)
+)
+
+
+# Check cleaned sample names
+sample_names(otu_raw_titans)
+
+# -----------------------------
+# 4. Fix taxonomy headers (MEGAN format) - Titans
+# -----------------------------
+
+tax_df_titans <- as.data.frame(tax_table(otu_raw_titans))
+taxa_ids_titans <- taxa_names(otu_raw_titans)
+
+extract_rank <- function(prefix, df){
+  apply(df, 1, function(x){
+    val <- x[grep(paste0("^", prefix), x)]
+    if(length(val) == 0) NA else val[1]
+  })
+}
+
+tax_fixed_titans <- data.frame(
+  Domain  = extract_rank("d__", tax_df_titans),
+  Kingdom = extract_rank("k__", tax_df_titans),
+  Phylum  = extract_rank("p__", tax_df_titans),
+  Class   = extract_rank("c__", tax_df_titans),
+  Order   = extract_rank("o__", tax_df_titans),
+  Family  = extract_rank("f__", tax_df_titans),
+  Genus   = extract_rank("g__", tax_df_titans),
+  Species = extract_rank("s__", tax_df_titans)
+)
+
+tax_fixed_titans[] <- lapply(
+  tax_fixed_titans,
+  function(x) gsub("^[a-z]__", "", x)
+)
+
+rownames(tax_fixed_titans) <- taxa_ids_titans
+
+tax_table(otu_raw_titans) <- tax_table(
+  as.matrix(tax_fixed_titans)
+)
+
+# ============================================================
+# 5. Remove taxa with zero reads
+# ============================================================
+
+otu_raw_titans <- prune_taxa(
+  taxa_sums(otu_raw_titans) > 0,
+  otu_raw_titans
+)
+
+
+# Remove samples with zero reads
+otu_raw_titans <- prune_samples(
+  sample_sums(otu_raw_titans) > 0,
+  otu_raw_titans
+)
+
+
+# ============================================================
+# 6. Check dataset
+# ============================================================
+
+cat(
+  "\n============================\n"
+)
+
+cat(
+  "DATASET\n"
+)
+
+cat(
+  "============================\n"
+)
+
+cat(
+  "Samples:",
+  nsamples(otu_raw_titans),
+  "\n"
+)
+
+cat(
+  "Taxa:",
+  ntaxa(otu_raw_titans),
+  "\n"
+)
+
+
+# ============================================================
+# 7. Agglomerate to Genus and filter unassigned reads
+# ============================================================
+
+ps_genus_titans <- tax_glom(
+  otu_raw_titans,
+  taxrank = "Genus",
+  NArm = FALSE
+)
+
+# Identify taxa with a valid genus assignment
+genus_names_titans <- as.character(
+  tax_table(ps_genus_titans)[, "Genus"]
+)
+
+valid_genus_titans <- !is.na(genus_names_titans) &
+  trimws(genus_names_titans) != "" &
+  trimws(genus_names_titans) != "NA"
+
+# Remove taxa that cannot contribute to genus-level analysis
+ps_genus_titans <- prune_taxa(
+  valid_genus_titans,
+  ps_genus_titans
+)
+
+# Remove samples with zero reads remaining
+ps_genus_titans <- prune_samples(
+  sample_sums(ps_genus_titans) > 0,
+  ps_genus_titans
+)
+
+# Remove any taxa that now have zero reads
+ps_genus_titans <- prune_taxa(
+  taxa_sums(ps_genus_titans) > 0,
+  ps_genus_titans
+)
+
+# Check filtered dataset
+cat(
+  "Samples remaining:",
+  nsamples(ps_genus_titans), "\n"
+)
+
+cat(
+  "Genera remaining:",
+  ntaxa(ps_genus_titans), "\n"
+)
+
+cat(
+  "Total genus-assigned reads:",
+  sum(sample_sums(ps_genus_titans)), "\n"
+)
+
+# Check retained read counts for each sample
+data.frame(
+  Sample = sample_names(ps_genus_titans),
+  Genus_Assigned_Reads = as.numeric(
+    sample_sums(ps_genus_titans)
+  )
+)
+# ============================================================
+# 8. Identify TOP 10 GENERA using RAW READ COUNTS
+# ============================================================
+
+top_n_titans <- 10
+
+genus_totals_titans <- taxa_sums(ps_genus_titans)
+
+top_genera_titans <- names(
+  sort(genus_totals_titans, decreasing = TRUE)
+)[
+  seq_len(min(top_n_titans, length(genus_totals_titans)))
+]
+
+
+# ============================================================
+# 9. Convert to dataframe and group remaining genera as Other
+# ============================================================
+
+df_genus_raw_titans <- psmelt(ps_genus_titans)
+
+df_genus_raw_titans <- df_genus_raw_titans %>%
+  mutate(
+    Genus_plot = ifelse(
+      as.character(OTU) %in% top_genera_titans,
+      as.character(Genus),
+      "Other"
+    ),
+    # Handle missing genus names
+    Genus_plot = ifelse(
+      is.na(Genus_plot) | Genus_plot == "" | Genus_plot == "NA",
+      "Unclassified",
+      Genus_plot
+    )
+  )
+
+# Convert each sample to relative abundance (%)
+df_genus_RA_titans <- df_genus_raw_titans %>%
+  group_by(Sample) %>%
+  mutate(
+    Abundance = Abundance / sum(Abundance, na.rm = TRUE) * 100
+  ) %>%
+  ungroup() %>%
+  group_by(Sample, Genus_plot) %>%
+  summarise(
+    Abundance = sum(Abundance, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+
+# ============================================================
+# 10. Define depth labels and preserve sample order
+# ============================================================
+
+depth_map <- c(
+  "SE0132" = 115,
+  "SE0133" = 95,
+  "SE0134" = 77,
+  "SE0135" = 68,
+  "SE0136" = 59,
+  "SE0137" = 51,
+  "SE0138" = 41,
+  "SE0139" = 20
+)
+
+# Get original sample names and numeric SE numbers
+df_genus_RA_titans <- df_genus_RA_titans %>%
+  mutate(
+    Sample_original = as.character(Sample),
+    SE_number = as.numeric(
+      stringr::str_extract(Sample_original, "(?<=^SE)\\d+")
+    ),
+    Depth = unname(
+      depth_map[
+        stringr::str_extract(Sample_original, "^SE\\d+")
+      ]
+    ),
+    Depth = ifelse(
+      is.na(Depth),
+      Sample_original,
+      Depth
+    )
+  )
+
+# Establish sample order by SE number
+sample_order_table_titans <- df_genus_RA_titans %>%
+  distinct(Sample_original, SE_number, Depth) %>%
+  arrange(SE_number, Sample_original)
+
+# Set factor levels so the plot preserves that order
+depth_order_titans <- unique(sample_order_table_titans$Depth)
+
+df_genus_RA_titans$Depth <- factor(
+  df_genus_RA_titans$Depth,
+  levels = depth_order_titans
+)
+
+
+# ============================================================
+# 11. Order genera and create matching colours
+# ============================================================
+
+genus_order_titans <- df_genus_RA_titans %>%
+  filter(Genus_plot != "Other") %>%
+  group_by(Genus_plot) %>%
+  summarise(
+    Total = sum(Abundance, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Total)) %>%
+  pull(Genus_plot) %>%
+  as.character()
+
+# Keep Other and Unclassified at the end of the legend
+genus_levels_titans <- c(
+  genus_order_titans,
+  intersect(c("Other", "Unclassified"),
+            unique(df_genus_RA_titans$Genus_plot))
+)
+
+df_genus_RA_titans$Genus_plot <- factor(
+  df_genus_RA_titans$Genus_plot,
+  levels = unique(genus_levels_titans)
+)
+
+# Distinct colours for the genera
+palette_titans <- c(
+  "#6A3D9A",
+  "#E31A1C",
+  "#1F78B4",
+  "#33A02C",
+  "#FF7F00",
+  "#6A9FB5",
+  "#B15928",
+  "#984EA3",
+  "#A6CEE3",
+  "#B2DF8A"
+)
+
+# Assign colours by the actual genus names
+genus_colours_titans <- setNames(
+  rep(palette_titans, length.out = length(genus_order_titans)),
+  genus_order_titans
+)
+
+genus_colours_titans["Other"] <- "grey80"
+genus_colours_titans["Unclassified"] <- "grey50"
+
+
+# ============================================================
+# 12. Total genus-assigned read counts
+# ============================================================
+
+sample_reads_titans <- data.frame(
+  Sample_original = sample_names(ps_genus_titans),
+  Total_Reads = as.numeric(sample_sums(ps_genus_titans))
+) %>%
+  mutate(
+    Depth = unname(
+      depth_map[
+        stringr::str_extract(Sample_original, "^SE\\d+")
+      ]
+    ),
+    Depth = ifelse(
+      is.na(Depth),
+      Sample_original,
+      Depth
+    )
+  )
+
+# Use the same depth factor order as the abundance plot
+sample_reads_titans$Depth <- factor(
+  sample_reads_titans$Depth,
+  levels = depth_order_titans
+)
+
+# ============================================================
+# 13. Genus Relative Abundance Bar Plot (horizontal)
+# ============================================================
+
+p_mammal_genus_RA_titans <- ggplot(
+  df_genus_RA_titans,
+  aes(
+    x = Depth,
+    y = Abundance,
+    fill = Genus_plot
+  )
+) +
+  geom_col(width = 0.9) +
+
+  # Total raw read count for each sample
+  geom_text(
+    data = sample_reads_titans,
+    aes(
+      x = Depth,
+      y = 101,
+      label = format(
+        Total_Reads,
+        big.mark = ",",
+        scientific = FALSE
+      )
+    ),
+    inherit.aes = FALSE,
+    size = 3,
+    hjust = 0
+  ) +
+
+  scale_fill_manual(
+    values = genus_colours_titans,
+    drop = FALSE
+  ) +
+
+  scale_y_continuous(
+    limits = c(0, 120),
+    breaks = seq(0, 100, 20),
+    expand = c(0, 0)
+  ) +
+
+  labs(
+    title = "Mammal Community Relative Abundance Through Time, Titans Shelter",
+    x = "Depth",
+    y = "Relative Abundance (%)",
+    fill = "Genus"
+  ) +
+
+  coord_flip() +
+
+  theme_classic(base_size = 12) +
+
+  theme(
+    axis.text.y = element_text(size = 8),
+    legend.position = "right"
+  )
+
+
+# Display plot
+print(p_mammal_genus_RA_titans)
+
+
+# ============================================================
+# 14. Save plot
+# ============================================================
+
+ggsave(
+  "Mammal_Top10_Genera_RA_Titans.png",
+  p_mammal_genus_RA_titans,
+  width = 16,
+  height = 8,
+  dpi = 300
+)
